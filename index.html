@@ -191,6 +191,252 @@
     50% { transform: translateY(-4px) scaleX(var(--dir, 1)); }
   }
 
+  /* Goldene Ente: selten, zählt doppelt */
+  .duck.golden {
+    filter: sepia(1) saturate(5) hue-rotate(-12deg) brightness(1.1)
+            drop-shadow(0 0 10px rgba(255, 200, 60, 0.9));
+  }
+
+  /* Sprinter-Ente: zittert kurz, bevor sie losspurtet */
+  .duck.ready {
+    animation: shiver 0.1s linear infinite;
+  }
+
+  @keyframes shiver {
+    0%, 100% { transform: translateX(0) scaleX(var(--dir, 1)); }
+    25% { transform: translateX(-2px) scaleX(var(--dir, 1)); }
+    75% { transform: translateX(2px) scaleX(var(--dir, 1)); }
+  }
+
+  .spark {
+    position: fixed;
+    width: 7px;
+    height: 7px;
+    margin: -3px 0 0 -3px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 6px var(--accent-glow);
+    pointer-events: none;
+    z-index: 15;
+    animation: spark 0.55s ease-out forwards;
+  }
+
+  .spark.white { background: #fff; }
+
+  @keyframes spark {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+  }
+
+  .float-points {
+    position: fixed;
+    transform: translate(-50%, -50%);
+    font-weight: 800;
+    font-size: 1.6rem;
+    color: var(--accent);
+    text-shadow: 0 0 12px var(--accent-glow);
+    pointer-events: none;
+    z-index: 15;
+    animation: floatUp 0.8s ease-out forwards;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, -50%); }
+    100% { opacity: 0; transform: translate(-50%, -150%); }
+  }
+
+  .bump { animation: bump 0.25s ease-out; display: inline-block; }
+
+  @keyframes bump {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.45); }
+    100% { transform: scale(1); }
+  }
+
+  /* Hinweise wie "Neuer Rekord!" oder "Knapp!" */
+  .toast {
+    position: fixed;
+    top: calc(92px + max(44px, env(safe-area-inset-top)));
+    left: 50%;
+    transform: translate(-50%, -10px);
+    max-width: 90vw;
+    background: rgba(10, 14, 39, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--accent-glow);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: clamp(0.95rem, 3.6vw, 1.15rem);
+    color: var(--text);
+    z-index: 25;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .toast.record {
+    color: var(--accent);
+    box-shadow: 0 0 24px -4px var(--accent-glow);
+  }
+
+  /* Runde Knöpfe in den oberen Ecken */
+  .corner-btn {
+    position: fixed;
+    top: calc(12px + max(44px, env(safe-area-inset-top)));
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(10, 14, 39, 0.55);
+    backdrop-filter: blur(8px);
+    color: var(--text);
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 6;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .calendar-btn { left: max(12px, env(safe-area-inset-left)); }
+  .sound-btn { right: max(12px, env(safe-area-inset-right)); }
+
+  .calendar-btn .badge {
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent);
+    color: #1a1440;
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 999px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .calendar-btn.pulse { animation: pulse 0.6s ease-out 3; }
+
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 var(--accent-glow); transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { box-shadow: 0 0 0 16px rgba(245, 185, 66, 0); transform: scale(1); }
+  }
+
+  /* Adventskalender */
+  .calendar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 7, 20, 0.7);
+    backdrop-filter: blur(4px);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .calendar-overlay[hidden] { display: none; }
+
+  .calendar-panel {
+    position: relative;
+    width: min(100%, 440px);
+    max-height: 100%;
+    overflow: hidden;
+    background: rgba(16, 20, 52, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-top: 1px solid var(--accent-glow);
+    border-radius: 20px;
+    padding: 20px 16px 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+  }
+
+  .calendar-panel h2 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--accent);
+    padding: 0 36px;
+  }
+
+  .calendar-progress {
+    margin-top: 4px;
+    font-size: 0.9rem;
+    opacity: 0.8;
+  }
+
+  .calendar-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text);
+    font-size: 1.1rem;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .calendar-grid {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+  }
+
+  .door {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    font-family: inherit;
+    font-size: clamp(0.95rem, 4vw, 1.15rem);
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .door.locked { opacity: 0.35; }
+  .door.missed { border-style: dashed; border-color: rgba(245, 185, 66, 0.6); }
+  .door.today { border: 2px solid var(--accent); box-shadow: 0 0 14px -4px var(--accent-glow); }
+  .door.open { background: var(--accent); color: #1a1440; border-color: var(--accent); }
+  .door.selected { outline: 2px solid #fff; outline-offset: 2px; }
+
+  .calendar-detail {
+    margin-top: 14px;
+    min-height: 3.2em;
+    font-size: 1.05rem;
+    line-height: 1.35;
+  }
+
+  .calendar-detail .quote-text {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 1.25rem;
+  }
+
+  .calendar-hint {
+    margin-top: 10px;
+    font-size: 0.8rem;
+    opacity: 0.65;
+    line-height: 1.4;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spark, .float-points, .bump, .calendar-btn.pulse, .duck.ready { animation: none; }
+  }
+
   .highscore {
     position: fixed;
     top: calc(12px + max(44px, env(safe-area-inset-top)));
@@ -245,7 +491,7 @@
   }
   .daily-quote {
     position: fixed;
-    top: 50%;
+    top: 70%;
     left: 50%;
     transform: translate(-50%, -50%);
     width: min(88vw, 520px);
@@ -297,7 +543,21 @@
     <div class="unit unit-ms"><div class="value" id="milliseconds">--</div><div class="label">Millisek.</div></div>
   </div>
 
-  <div class="duck" id="duck">🦆</div>
+  <button class="corner-btn calendar-btn" id="calendarBtn" type="button" aria-label="Adventskalender öffnen">🎄<span class="badge" id="calendarBadge">0/24</span></button>
+  <button class="corner-btn sound-btn" id="soundBtn" type="button" aria-label="Ton ausschalten">🔊</button>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="calendar-overlay" id="calendarOverlay" hidden>
+    <div class="calendar-panel" role="dialog" aria-modal="true" aria-labelledby="calendarTitle">
+      <button class="calendar-close" id="calendarClose" type="button" aria-label="Schließen">✕</button>
+      <h2 id="calendarTitle">Erpel-Adventskalender</h2>
+      <div class="calendar-progress" id="calendarProgress"></div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+      <div class="calendar-detail" id="calendarDetail"></div>
+      <div class="calendar-hint">Score 10 in einem Lauf öffnet das Türchen des Tages.<br>Verpasste Türchen holst du bei Score 20, 30, 40 … nach.</div>
+    </div>
+  </div>
 
   <div class="highscore">
     <div class="highscore-best">🏆 Dein Erpel-Highscore: <span class="value" id="highscoreValue">0</span></div>
@@ -309,7 +569,10 @@
   // Die Ente reagiert auf pointerdown, daher darf touchend abgefangen werden,
   // ohne dass Taps verloren gehen.
   document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
-  document.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchend', (e) => {
+    if (e.target.closest && e.target.closest('button')) return;
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
   document.addEventListener('gesturestart', (e) => e.preventDefault());
   document.addEventListener('dblclick', (e) => e.preventDefault());
 
@@ -396,41 +659,174 @@
 
   update();
 
-  // Die Ente wandert ab und zu quer über den Bildschirm.
-  // Jeder Klick auf die Ente kehrt ihre Laufrichtung um, sodass man sie
-  // theoretisch endlos im Bild halten kann, bevor sie einen Rand erreicht.
-  const duck = document.getElementById('duck');
-  const DUCK_BASE_SPEED = 0.15; // px/ms
-  const DUCK_SPEED_STEP = 0.01; // Geschwindigkeitszuwachs pro Klick
-  const DUCK_MAX_SPEED = 0.6; // Deckel, damit sie nicht unspielbar schnell wird
-  const DUCK_MARGIN = 100; // px außerhalb des Bildschirms, ab der sie "entkommen" ist
-
-  let duckX = 0;
-  let duckDir = 1;
-  let duckSpeed = DUCK_BASE_SPEED;
-  let duckActive = false;
-  let lastTimestamp = null;
-  let clickStreak = 0;
-
-  const highscoreValueEl = document.getElementById('highscoreValue');
-  const currentScoreValueEl = document.getElementById('currentScoreValue');
-  let highscore = parseInt(localStorage.getItem('erpelHighscore'), 10) || 0;
-  highscoreValueEl.textContent = highscore;
-
-  function registerHighscore() {
-    if (clickStreak <= highscore) return;
-    highscore = clickStreak;
-    highscoreValueEl.textContent = highscore;
-    localStorage.setItem('erpelHighscore', highscore);
+  // ---------- Kleine Helfer ----------
+  function load(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
   }
 
-  function randomEdgeY() {
-    return Math.random() * (window.innerHeight - 60);
+  function store(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) { /* privat/gesperrt: egal */ }
   }
 
-  // Adventskalender: vom 1.12. bis 24.12. gibt es ein Zitat, das erscheint,
-  // sobald ein Lauf den Score 10 erreicht. Bis zum 20.12. wechselt es alle
-  // zwei Tage, ab dem 21.12. täglich.
+  function randomBetween(min, max) {
+    return min + Math.random() * (max - min);
+  }
+
+  function bump(el) {
+    el.classList.remove('bump');
+    void el.offsetWidth; // Animation neu starten
+    el.classList.add('bump');
+  }
+
+  // ---------- Sound & Vibration ----------
+  let audioCtx = null;
+  let soundOn = load('erpelSound') !== 'off';
+  const soundBtn = document.getElementById('soundBtn');
+
+  function renderSoundBtn() {
+    soundBtn.textContent = soundOn ? '🔊' : '🔇';
+    soundBtn.setAttribute('aria-label', soundOn ? 'Ton ausschalten' : 'Ton einschalten');
+  }
+
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    store('erpelSound', soundOn ? 'on' : 'off');
+    renderSoundBtn();
+    if (soundOn) quack(1);
+  });
+  renderSoundBtn();
+
+  function getAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  // Synthetisches "Quak": Sägezahn mit fallender Tonhöhe durch einen Bandpass.
+  // pitch > 1 macht es höher – je länger der Lauf, desto aufgeregter die Ente.
+  function quack(pitch) {
+    if (!soundOn) return;
+    const ctx = getAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(520 * pitch, t);
+    osc.frequency.exponentialRampToValueAtTime(300 * pitch, t + 0.13);
+    filter.type = 'bandpass';
+    filter.frequency.value = 1100 * pitch;
+    filter.Q.value = 3;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.35, t + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    osc.connect(filter).connect(gain).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.18);
+  }
+
+  // Kleine Fanfare für Rekorde und geöffnete Türchen
+  function chime() {
+    if (!soundOn) return;
+    const ctx = getAudio();
+    if (!ctx) return;
+    [660, 880, 1320].forEach((freq, i) => {
+      const t = ctx.currentTime + i * 0.09;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.32);
+    });
+  }
+
+  function vibrate(pattern) {
+    if (navigator.vibrate) {
+      try { navigator.vibrate(pattern); } catch (e) { /* nicht unterstützt */ }
+    }
+  }
+
+  // ---------- Effekte ----------
+  function burst(x, y, golden) {
+    const count = golden ? 14 : 8;
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('div');
+      el.className = 'spark' + (!golden && i % 2 ? ' white' : '');
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const dist = randomBetween(30, golden ? 80 : 55);
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      el.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+      el.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 600);
+    }
+  }
+
+  function floatPoints(text, x, y) {
+    const el = document.createElement('div');
+    el.className = 'float-points';
+    el.textContent = text;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 850);
+  }
+
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+
+  function showToast(text, variant) {
+    toastEl.textContent = text;
+    toastEl.classList.toggle('record', variant === 'record');
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+  }
+
+  function showMilestone(n) {
+    const el = document.createElement('div');
+    el.className = 'streak-milestone';
+    el.textContent = n;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1000);
+  }
+
+  let quotePopup = null;
+
+  function showQuotePopup(labelText, quote) {
+    if (quotePopup) quotePopup.remove();
+    const el = document.createElement('div');
+    el.className = 'daily-quote';
+    const label = document.createElement('div');
+    label.className = 'quote-label';
+    label.textContent = labelText;
+    const text = document.createElement('div');
+    text.className = 'quote-text';
+    text.textContent = '„' + quote + '“';
+    el.append(label, text);
+    document.body.appendChild(el);
+    quotePopup = el;
+    setTimeout(() => {
+      el.remove();
+      if (quotePopup === el) quotePopup = null;
+    }, 4500);
+  }
+
+  // ---------- Adventskalender ----------
+  // Vom 1.12. bis 24.12. öffnet Score 10 das Türchen des Tages. Bis zum 20.12.
+  // wechselt das Zitat alle zwei Tage, ab dem 21.12. täglich. Verpasste Türchen
+  // lassen sich mit Score 20, 30, 40 … in einem Lauf nachholen.
   const ADVENT_QUOTES = [
     { from: 1,  to: 2,  text: 'Hirnschmalz' },
     { from: 3,  to: 4,  text: 'Bilateral' },
@@ -447,104 +843,346 @@
     { from: 23, to: 23, text: 'Dank statt durch' },
     { from: 24, to: 24, text: 'Arbeiten finden nicht statt' }
   ];
+  const ADVENT_DAYS = 24;
   const QUOTE_SCORE = 10;
+  const CATCHUP_SCORE = 20; // und jede weitere 10er-Marke
+  // Türchen-Anordnung wie bei einem echten Kalender durcheinander
+  const DOOR_ORDER = [7, 18, 3, 22, 11, 1, 15, 9, 24, 5, 13, 20, 2, 17, 10, 23, 6, 14, 19, 4, 12, 21, 8, 16];
 
-  function getTodaysQuote() {
+  let openedDoors = new Set();
+  try {
+    const saved = JSON.parse(load('adventDoors') || '[]');
+    if (Array.isArray(saved)) openedDoors = new Set(saved.filter((d) => d >= 1 && d <= ADVENT_DAYS));
+  } catch (e) { /* kaputter Speicherstand: neu anfangen */ }
+
+  // Tag im Dezember (1–31), sonst 0
+  function decemberDay() {
     const now = new Date();
-    if (now.getMonth() !== 11) return null;
-    const day = now.getDate();
+    return now.getMonth() === 11 ? now.getDate() : 0;
+  }
+
+  function quoteForDay(day) {
     const entry = ADVENT_QUOTES.find((q) => day >= q.from && day <= q.to);
     return entry ? entry.text : null;
   }
 
-  function showDailyQuote() {
-    const quote = getTodaysQuote();
-    if (!quote) return;
-    const el = document.createElement('div');
-    el.className = 'daily-quote';
-    const label = document.createElement('div');
-    label.className = 'quote-label';
-    label.textContent = '🎄 Zitat des Tages';
-    const text = document.createElement('div');
-    text.className = 'quote-text';
-    text.textContent = '„' + quote + '“';
-    el.append(label, text);
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 4500);
+  function missedDoors() {
+    const today = decemberDay();
+    const missed = [];
+    for (let d = 1; d <= Math.min(today - 1, ADVENT_DAYS); d++) {
+      if (!openedDoors.has(d)) missed.push(d);
+    }
+    return missed;
   }
 
-  function showMilestone(n) {
-    const el = document.createElement('div');
-    el.className = 'streak-milestone';
-    el.textContent = n;
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 1000);
+  function todaysDoorPending() {
+    const today = decemberDay();
+    return today >= 1 && today <= ADVENT_DAYS && !openedDoors.has(today);
   }
 
-  function registerClick() {
-    if (!duckActive) return;
-    duckDir *= -1;
-    duckSpeed = Math.min(DUCK_MAX_SPEED, duckSpeed + DUCK_SPEED_STEP);
-    clickStreak++;
+  const calendarBtn = document.getElementById('calendarBtn');
+  const calendarBadge = document.getElementById('calendarBadge');
+
+  function renderBadge() {
+    calendarBadge.textContent = openedDoors.size + '/' + ADVENT_DAYS;
+  }
+
+  function openDoor(day) {
+    openedDoors.add(day);
+    store('adventDoors', JSON.stringify([...openedDoors]));
+    renderBadge();
+    calendarBtn.classList.remove('pulse');
+    void calendarBtn.offsetWidth;
+    calendarBtn.classList.add('pulse');
+    chime();
+    vibrate([20, 40, 20]);
+  }
+
+  function reachTodaysDoor() {
+    const today = decemberDay();
+    if (today < 1 || today > ADVENT_DAYS) return;
+    const isNew = !openedDoors.has(today);
+    if (isNew) openDoor(today);
+    showQuotePopup(isNew ? '🎄 Türchen ' + today + ' geöffnet!' : '🎄 Zitat des Tages', quoteForDay(today));
+  }
+
+  function catchUpDoor() {
+    const missed = missedDoors();
+    if (!missed.length) return;
+    const day = missed[0];
+    openDoor(day);
+    showQuotePopup('🔓 Türchen ' + day + ' nachgeholt!', quoteForDay(day));
+  }
+
+  renderBadge();
+
+  // Kalender-Overlay
+  const overlay = document.getElementById('calendarOverlay');
+  const grid = document.getElementById('calendarGrid');
+  const detail = document.getElementById('calendarDetail');
+  const progress = document.getElementById('calendarProgress');
+
+  function setDetail(text, quote) {
+    detail.textContent = '';
+    detail.append(document.createTextNode(text));
+    if (quote) {
+      const q = document.createElement('div');
+      q.className = 'quote-text';
+      q.textContent = '„' + quote + '“';
+      detail.append(q);
+    }
+  }
+
+  function renderCalendar(selectedDay) {
+    const today = decemberDay();
+    const missedCount = missedDoors().length;
+    progress.textContent = today === 0
+      ? 'Ab dem 1. Dezember öffnet sich jeden Tag ein Türchen.'
+      : openedDoors.size + ' von ' + ADVENT_DAYS + ' gesammelt' + (missedCount ? ' · ' + missedCount + ' nachholbar' : '');
+
+    grid.textContent = '';
+    DOOR_ORDER.forEach((day) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'door';
+      btn.textContent = day;
+      let state;
+      if (openedDoors.has(day)) state = 'open';
+      else if (day === today) state = 'today';
+      else if (today > 0 && day < today) state = 'missed';
+      else state = 'locked';
+      btn.classList.add(state);
+      if (day === selectedDay) btn.classList.add('selected');
+      btn.setAttribute('aria-label', 'Türchen ' + day);
+      btn.addEventListener('click', () => {
+        renderCalendar(day);
+        if (state === 'open') setDetail('Türchen ' + day + ':', quoteForDay(day));
+        else if (state === 'today') setDetail('Heute dran! Schaff Score ' + QUOTE_SCORE + ' in einem Lauf, um es zu öffnen.');
+        else if (state === 'missed') setDetail('Verpasst – mit Score ' + CATCHUP_SCORE + ' in einem Lauf holst du es nach.');
+        else setDetail('Noch zu! Öffnet sich am ' + day + '. Dezember.');
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function openCalendar() {
+    paused = true;
+    renderCalendar(null);
+    setDetail(todaysDoorPending()
+      ? 'Heute ist noch ein Türchen zu – ab auf die Entenjagd!'
+      : 'Tippe ein offenes Türchen an, um sein Zitat zu lesen.');
+    overlay.hidden = false;
+  }
+
+  function closeCalendar() {
+    overlay.hidden = true;
+    paused = false;
+    lastTimestamp = performance.now();
+  }
+
+  calendarBtn.addEventListener('click', openCalendar);
+  document.getElementById('calendarClose').addEventListener('click', closeCalendar);
+  overlay.addEventListener('pointerdown', (e) => {
+    if (e.target === overlay) closeCalendar();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !overlay.hidden) closeCalendar();
+  });
+
+  // ---------- Die Enten ----------
+  // Eine Ente wandert quer über den Bildschirm. Jeder Treffer kehrt ihre
+  // Laufrichtung um und macht sie etwas schneller. Entkommt eine Ente über
+  // den Rand, ist der Lauf vorbei.
+  //   normal   – läuft gleichmäßig
+  //   golden   – selten, jeder Treffer zählt doppelt
+  //   sprinter – bleibt zitternd stehen und spurtet dann los
+  // Ab Score 30 kommt eine zweite Ente dazu.
+  const DUCK_BASE_SPEED = 0.15; // px/ms
+  const DUCK_SPEED_STEP = 0.01; // Geschwindigkeitszuwachs pro Treffer
+  const DUCK_MAX_SPEED = 0.6;   // Deckel, damit sie nicht unspielbar schnell wird
+  const DUCK_MARGIN = 100;      // px außerhalb des Bildschirms, ab der sie "entkommen" ist
+  const GOLDEN_CHANCE = 0.1;
+  const SPRINTER_CHANCE = 0.2;
+  const SPRINT_FACTOR = 2.2;
+  const SECOND_DUCK_SCORE = 30;
+  const FIRST_SPAWN_DELAY = [1000, 4000]; // ms nach dem Laden
+  const RESPAWN_DELAY = [800, 2000];      // ms nach einem verlorenen Lauf
+
+  let ducks = [];
+  let runActive = false;
+  let paused = false;
+  let lastTimestamp = 0;
+  let clickStreak = 0;
+  let recordBrokenThisRun = false;
+
+  const highscoreValueEl = document.getElementById('highscoreValue');
+  const currentScoreValueEl = document.getElementById('currentScoreValue');
+  let highscore = parseInt(load('erpelHighscore'), 10) || 0;
+  highscoreValueEl.textContent = highscore;
+
+  function randomEdgeY() {
+    return Math.random() * (window.innerHeight - 60);
+  }
+
+  function pickDuckType() {
+    const r = Math.random();
+    if (r < GOLDEN_CHANCE) return 'golden';
+    if (r < GOLDEN_CHANCE + SPRINTER_CHANCE) return 'sprinter';
+    return 'normal';
+  }
+
+  function createDuck(type) {
+    const el = document.createElement('div');
+    el.className = 'duck walking' + (type === 'golden' ? ' golden' : '');
+    el.textContent = '🦆';
+    const dir = Math.random() > 0.5 ? 1 : -1;
+    const d = {
+      el,
+      type,
+      dir,
+      x: dir === 1 ? -DUCK_MARGIN : window.innerWidth + DUCK_MARGIN,
+      speed: DUCK_BASE_SPEED * (type === 'golden' ? 1.15 : 1),
+      state: 'walk',
+      stateLeft: randomBetween(1000, 2200)
+    };
+    el.style.bottom = randomEdgeY() + 'px';
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      hitDuck(d, e.clientX, e.clientY);
+    });
+    document.body.appendChild(el);
+    ducks.push(d);
+    renderDuck(d);
+    return d;
+  }
+
+  function renderDuck(d) {
+    d.el.style.left = d.x + 'px';
+    d.el.style.setProperty('--dir', d.dir);
+    d.el.classList.toggle('walking', d.state !== 'pause');
+    d.el.classList.toggle('ready', d.state === 'pause');
+  }
+
+  // Sprinter: laufen → zitternd stehen bleiben → losspurten → laufen …
+  function updateSprinter(d, dt) {
+    if (d.type !== 'sprinter') return;
+    d.stateLeft -= dt;
+    if (d.stateLeft > 0) return;
+    if (d.state === 'walk') { d.state = 'pause'; d.stateLeft = randomBetween(350, 700); }
+    else if (d.state === 'pause') { d.state = 'dash'; d.stateLeft = 450; }
+    else { d.state = 'walk'; d.stateLeft = randomBetween(1000, 2200); }
+  }
+
+  function hitDuck(d, x, y) {
+    if (!runActive || paused) return;
+    d.dir *= -1;
+    d.speed = Math.min(DUCK_MAX_SPEED, d.speed + DUCK_SPEED_STEP);
+    const points = d.type === 'golden' ? 2 : 1;
+    burst(x, y, d.type === 'golden');
+    if (points > 1) floatPoints('+' + points, x, y - 30);
+    addPoints(points);
+  }
+
+  function addPoints(points) {
+    const prev = clickStreak;
+    clickStreak += points;
     currentScoreValueEl.textContent = clickStreak;
-    registerHighscore();
-    if (clickStreak >= 5 && (clickStreak - 5) % 10 === 0) {
-      showMilestone(clickStreak);
+    bump(currentScoreValueEl);
+    quack(1 + Math.min(clickStreak, 40) * 0.012);
+    vibrate(12);
+
+    if (clickStreak > highscore) {
+      const hadRecord = highscore > 0;
+      highscore = clickStreak;
+      highscoreValueEl.textContent = highscore;
+      bump(highscoreValueEl);
+      store('erpelHighscore', highscore);
+      if (hadRecord && !recordBrokenThisRun) {
+        recordBrokenThisRun = true;
+        showToast('🏆 Neuer Rekord!', 'record');
+        chime();
+        vibrate([20, 40, 20]);
+      }
     }
-    if (clickStreak === QUOTE_SCORE) {
-      showDailyQuote();
+
+    // Jede überschrittene Marke auswerten (goldene Ente springt um 2)
+    for (let n = prev + 1; n <= clickStreak; n++) reachScore(n);
+  }
+
+  function reachScore(n) {
+    if (n >= 5 && (n - 5) % 10 === 0) showMilestone(n);
+    if (n === QUOTE_SCORE) reachTodaysDoor();
+    if (n >= CATCHUP_SCORE && (n - CATCHUP_SCORE) % 10 === 0) catchUpDoor();
+    if (n === SECOND_DUCK_SCORE) {
+      createDuck(pickDuckType());
+      showToast('🦆🦆 Noch eine Ente!');
     }
   }
 
-  function escapeDuck() {
-    duckActive = false;
-    duck.classList.remove('walking');
+  function endRun() {
+    const score = clickStreak;
+    runActive = false;
+    ducks.forEach((d) => d.el.remove());
+    ducks = [];
+
+    if (recordBrokenThisRun) {
+      showToast('🏆 Neuer Rekord: ' + score + '!', 'record');
+    } else if (score > 0) {
+      const gapToRecord = highscore - score;
+      if (todaysDoorPending() && score < QUOTE_SCORE && score >= QUOTE_SCORE - 4) {
+        showToast('😬 Nur noch ' + (QUOTE_SCORE - score) + ' bis zum Türchen!');
+      } else if (gapToRecord > 0 && gapToRecord <= 5) {
+        showToast('😬 Knapp! Nur ' + gapToRecord + ' bis zum Rekord');
+      } else if (score >= 3) {
+        showToast('Weg ist sie! ' + score + ' Treffer');
+      }
+    }
+
     clickStreak = 0;
+    recordBrokenThisRun = false;
     currentScoreValueEl.textContent = 0;
-    scheduleDuck();
+    scheduleRun(RESPAWN_DELAY);
   }
 
   function tick(timestamp) {
-    if (!duckActive) return;
-    const dt = timestamp - lastTimestamp;
+    if (!runActive) return;
+    // dt deckeln, damit die Ente nach einem Tab-Wechsel nicht "teleportiert"
+    const dt = Math.min(timestamp - lastTimestamp, 50);
     lastTimestamp = timestamp;
 
-    duckX += duckDir * duckSpeed * dt;
-    duck.style.left = duckX + 'px';
-    duck.style.setProperty('--dir', duckDir);
-
-    if (duckX < -DUCK_MARGIN || duckX > window.innerWidth + DUCK_MARGIN) {
-      escapeDuck();
-      return;
+    if (!paused) {
+      for (const d of ducks) {
+        updateSprinter(d, dt);
+        const factor = d.state === 'pause' ? 0 : d.state === 'dash' ? SPRINT_FACTOR : 1;
+        d.x += d.dir * d.speed * factor * dt;
+        renderDuck(d);
+        if (d.x < -DUCK_MARGIN || d.x > window.innerWidth + DUCK_MARGIN) {
+          endRun();
+          return;
+        }
+      }
     }
 
     requestAnimationFrame(tick);
   }
 
-  function startWalk() {
-    duckSpeed = DUCK_BASE_SPEED;
-    duckDir = Math.random() > 0.5 ? 1 : -1;
-    duckX = duckDir === 1 ? -DUCK_MARGIN : window.innerWidth + DUCK_MARGIN;
-    duck.style.bottom = randomEdgeY() + 'px';
-    duck.style.left = duckX + 'px';
-    duck.style.setProperty('--dir', duckDir);
-    duck.classList.add('walking');
-    duckActive = true;
+  function startRun() {
+    if (paused) {
+      // Kalender ist offen: kurz warten statt im Hintergrund loszulaufen
+      setTimeout(startRun, 500);
+      return;
+    }
+    runActive = true;
+    createDuck(pickDuckType());
     lastTimestamp = performance.now();
     requestAnimationFrame(tick);
   }
 
-  function scheduleDuck() {
-    const delay = Math.random() * 10000;
-    setTimeout(startWalk, delay);
+  function scheduleRun([min, max]) {
+    setTimeout(startRun, randomBetween(min, max));
   }
 
-  duck.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    registerClick();
-  });
-
-  scheduleDuck();
+  scheduleRun(FIRST_SPAWN_DELAY);
 </script>
 
 </body>
