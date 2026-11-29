@@ -243,6 +243,46 @@
     80% { opacity: 1; }
     100% { opacity: 0; }
   }
+  .daily-quote {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(88vw, 520px);
+    background: rgba(10, 14, 39, 0.92);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-top: 1px solid var(--accent-glow);
+    border-radius: 16px;
+    padding: 22px 24px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35), 0 0 32px -10px var(--accent-glow);
+    z-index: 20;
+    pointer-events: none;
+    animation: quoteFade 4.5s ease-out forwards;
+  }
+
+  .daily-quote .quote-label {
+    font-size: clamp(0.7rem, 1.8vw, 0.85rem);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    opacity: 0.7;
+    margin-bottom: 10px;
+  }
+
+  .daily-quote .quote-text {
+    font-size: clamp(1.3rem, 5vw, 2rem);
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1.25;
+  }
+
+  @keyframes quoteFade {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+    10% { opacity: 1; transform: translate(-50%, -50%) scale(1.03); }
+    18% { transform: translate(-50%, -50%) scale(1); }
+    85% { opacity: 1; }
+    100% { opacity: 0; }
+  }
 </style>
 </head>
 <body>
@@ -388,6 +428,47 @@
     return Math.random() * (window.innerHeight - 60);
   }
 
+  // Adventskalender: vom 1.12. bis 24.12. gibt es alle zwei Tage ein neues
+  // Zitat, das erscheint, sobald ein Lauf den Score 10 erreicht.
+  const ADVENT_QUOTES = [
+    'Hirnschmalz',                                   // 1.–2.12.
+    'Bilateral',                                     // 3.–4.12.
+    'Ohne Schaum vorm Mund',                         // 5.–6.12.
+    'Brandrede',                                     // 7.–8.12.
+    'Ureigene Aufgabe des GF-Büros',                 // 9.–10.12.
+    'Gourmet-Tempel',                                // 11.–12.12.
+    '13:15 Uhr',                                     // 13.–14.12.
+    'Einen ganzen Film nur Türen fotografieren',     // 15.–16.12.
+    'Wir müssen Sie breit aufstellen',               // 17.–18.12.
+    'Ich und Technik …',                             // 19.–20.12.
+    'Generation Bleisatz',                           // 21.–22.12.
+    'Früher war der Journalismus auch besser'        // 23.–24.12.
+  ];
+  const QUOTE_SCORE = 10;
+
+  function getTodaysQuote() {
+    const now = new Date();
+    const day = now.getDate();
+    if (now.getMonth() !== 11 || day < 1 || day > 24) return null;
+    return ADVENT_QUOTES[Math.floor((day - 1) / 2)] || null;
+  }
+
+  function showDailyQuote() {
+    const quote = getTodaysQuote();
+    if (!quote) return;
+    const el = document.createElement('div');
+    el.className = 'daily-quote';
+    const label = document.createElement('div');
+    label.className = 'quote-label';
+    label.textContent = '🎄 Zitat des Tages';
+    const text = document.createElement('div');
+    text.className = 'quote-text';
+    text.textContent = '„' + quote + '“';
+    el.append(label, text);
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4500);
+  }
+
   function showMilestone(n) {
     const el = document.createElement('div');
     el.className = 'streak-milestone';
@@ -405,6 +486,9 @@
     registerHighscore();
     if (clickStreak >= 5 && (clickStreak - 5) % 10 === 0) {
       showMilestone(clickStreak);
+    }
+    if (clickStreak === QUOTE_SCORE) {
+      showDailyQuote();
     }
   }
 
