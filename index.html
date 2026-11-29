@@ -235,17 +235,6 @@
             drop-shadow(0 0 10px rgba(255, 200, 60, 0.9));
   }
 
-  /* Sprinter-Ente: zittert kurz, bevor sie losspurtet */
-  .duck.ready {
-    animation: shiver 0.1s linear infinite;
-  }
-
-  @keyframes shiver {
-    0%, 100% { transform: translateX(0) scaleX(var(--dir, 1)); }
-    25% { transform: translateX(-2px) scaleX(var(--dir, 1)); }
-    75% { transform: translateX(2px) scaleX(var(--dir, 1)); }
-  }
-
   .spark {
     position: fixed;
     width: 7px;
@@ -472,7 +461,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .spark, .float-points, .bump, .calendar-btn.pulse, .duck.ready { animation: none; }
+    .spark, .float-points, .bump, .calendar-btn.pulse { animation: none; }
   }
 
   .highscore {
@@ -1035,20 +1024,19 @@
 
   // ---------- Die Enten ----------
   // Eine Ente wandert quer über den Bildschirm. Jeder Treffer kehrt ihre
-  // Laufrichtung um und macht sie etwas schneller. Entkommt eine Ente über
-  // den Rand, ist der Lauf vorbei.
-  //   normal   – läuft gleichmäßig
-  //   golden   – selten, jeder Treffer zählt doppelt
-  //   sprinter – bleibt zitternd stehen und spurtet dann los
-  // Ab Score 30 kommt eine zweite Ente dazu.
+  // Laufrichtung um und macht sie etwas schneller. Bei Score 15, 25, 35 …
+  // kommt jeweils eine weitere Ente dazu (höchstens MAX_DUCKS gleichzeitig).
+  // Entkommt eine Ente über den Rand, ist nur sie weg – der Lauf endet erst,
+  // wenn keine Ente mehr im Bild ist.
+  // Selten kommt eine goldene Ente, bei der jeder Treffer doppelt zählt.
   const DUCK_BASE_SPEED = 0.15; // px/ms
   const DUCK_SPEED_STEP = 0.01; // Geschwindigkeitszuwachs pro Treffer
   const DUCK_MAX_SPEED = 0.6;   // Deckel, damit sie nicht unspielbar schnell wird
   const DUCK_MARGIN = 100;      // px außerhalb des Bildschirms, ab der sie "entkommen" ist
   const GOLDEN_CHANCE = 0.1;
-  const SPRINTER_CHANCE = 0.2;
-  const SPRINT_FACTOR = 2.2;
-  const SECOND_DUCK_SCORE = 30;
+  const EXTRA_DUCK_FIRST = 15;  // erste Zusatz-Ente …
+  const EXTRA_DUCK_EVERY = 10;  // … danach alle 10 Punkte eine weitere
+  const MAX_DUCKS = 4;
   const RESPAWN_DELAY = [800, 2000];      // ms nach einem verlorenen Lauf
 
   let ducks = [];
@@ -1057,6 +1045,8 @@
   let lastTimestamp = 0;
   let clickStreak = 0;
   let recordBrokenThisRun = false;
+  let maxDucksThisRun = 0;
+  let recordAtRunStart = 0;
 
   const highscoreValueEl = document.getElementById('highscoreValue');
   const currentScoreValueEl = document.getElementById('currentScoreValue');
@@ -1070,7 +1060,6 @@
   function pickDuckType() {
     const r = Math.random();
     if (r < GOLDEN_CHANCE) return 'golden';
-    if (r < GOLDEN_CHANCE + SPRINTER_CHANCE) return 'sprinter';
     return 'normal';
   }
 
@@ -1085,9 +1074,7 @@
       type,
       dir,
       x: start ? start.x : (dir === 1 ? -DUCK_MARGIN : window.innerWidth + DUCK_MARGIN),
-      speed: DUCK_BASE_SPEED * (type === 'golden' ? 1.15 : 1),
-      state: 'walk',
-      stateLeft: randomBetween(1000, 2200)
+      speed: DUCK_BASE_SPEED * (type === 'golden' ? 1.15 : 1)
     };
     el.style.bottom = (start ? start.bottom : randomEdgeY()) + 'px';
     el.addEventListener('pointerdown', (e) => {
@@ -1096,6 +1083,7 @@
     });
     document.body.appendChild(el);
     ducks.push(d);
+    maxDucksThisRun = Math.max(maxDucksThisRun, ducks.length);
     renderDuck(d);
     return d;
   }
@@ -1103,18 +1091,6 @@
   function renderDuck(d) {
     d.el.style.left = d.x + 'px';
     d.el.style.setProperty('--dir', d.dir);
-    d.el.classList.toggle('walking', d.state !== 'pause');
-    d.el.classList.toggle('ready', d.state === 'pause');
-  }
-
-  // Sprinter: laufen → zitternd stehen bleiben → losspurten → laufen …
-  function updateSprinter(d, dt) {
-    if (d.type !== 'sprinter') return;
-    d.stateLeft -= dt;
-    if (d.stateLeft > 0) return;
-    if (d.state === 'walk') { d.state = 'pause'; d.stateLeft = randomBetween(350, 700); }
-    else if (d.state === 'pause') { d.state = 'dash'; d.stateLeft = 450; }
-    else { d.state = 'walk'; d.stateLeft = randomBetween(1000, 2200); }
   }
 
   function hitDuck(d, x, y) {
@@ -1136,12 +1112,12 @@
     vibrate(12);
 
     if (clickStreak > highscore) {
-      const hadRecord = highscore > 0;
       highscore = clickStreak;
       highscoreValueEl.textContent = highscore;
       bump(highscoreValueEl);
       store('erpelHighscore', highscore);
-      if (hadRecord && !recordBrokenThisRun) {
+      // Nur feiern, wenn es vor dem Lauf schon einen Rekord zu knacken gab
+      if (recordAtRunStart > 0 && !recordBrokenThisRun) {
         recordBrokenThisRun = true;
         showToast('🏆 Neuer Rekord!', 'record');
         chime();
@@ -1157,9 +1133,9 @@
     if (n >= 5 && (n - 5) % 10 === 0) showMilestone(n);
     if (n === QUOTE_SCORE) reachTodaysDoor();
     if (n >= CATCHUP_SCORE && (n - CATCHUP_SCORE) % 10 === 0) catchUpDoor();
-    if (n === SECOND_DUCK_SCORE) {
+    if (n >= EXTRA_DUCK_FIRST && (n - EXTRA_DUCK_FIRST) % EXTRA_DUCK_EVERY === 0 && ducks.length < MAX_DUCKS) {
       createDuck(pickDuckType());
-      showToast('🦆🦆 Noch eine Ente!');
+      showToast('🦆'.repeat(ducks.length) + ' Noch eine Ente!');
     }
   }
 
@@ -1178,12 +1154,13 @@
       } else if (gapToRecord > 0 && gapToRecord <= 5) {
         showToast('😬 Knapp! Nur ' + gapToRecord + ' bis zum Rekord');
       } else if (score >= 3) {
-        showToast('Weg ist sie! ' + score + ' Treffer');
+        showToast((maxDucksThisRun > 1 ? 'Alle weg! ' : 'Weg ist sie! ') + score + ' Treffer');
       }
     }
 
     clickStreak = 0;
     recordBrokenThisRun = false;
+    maxDucksThisRun = 0;
     currentScoreValueEl.textContent = 0;
     scheduleRun(RESPAWN_DELAY);
   }
@@ -1195,15 +1172,20 @@
     lastTimestamp = timestamp;
 
     if (!paused) {
-      for (const d of ducks) {
-        updateSprinter(d, dt);
-        const factor = d.state === 'pause' ? 0 : d.state === 'dash' ? SPRINT_FACTOR : 1;
-        d.x += d.dir * d.speed * factor * dt;
+      for (const d of [...ducks]) {
+        d.x += d.dir * d.speed * dt;
         renderDuck(d);
         if (d.x < -DUCK_MARGIN || d.x > window.innerWidth + DUCK_MARGIN) {
-          endRun();
-          return;
+          d.el.remove();
+          ducks = ducks.filter((other) => other !== d);
+          if (ducks.length > 0) {
+            showToast('💨 Eine entkommen – noch ' + ducks.length + ' im Spiel!');
+          }
         }
+      }
+      if (ducks.length === 0) {
+        endRun();
+        return;
       }
     }
 
@@ -1217,6 +1199,7 @@
       return;
     }
     runActive = true;
+    recordAtRunStart = highscore;
     createDuck(pickDuckType(), start);
     lastTimestamp = performance.now();
     requestAnimationFrame(tick);
