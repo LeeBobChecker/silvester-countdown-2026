@@ -428,29 +428,33 @@
     return Math.random() * (window.innerHeight - 60);
   }
 
-  // Adventskalender: vom 1.12. bis 24.12. gibt es alle zwei Tage ein neues
-  // Zitat, das erscheint, sobald ein Lauf den Score 10 erreicht.
+  // Adventskalender: vom 1.12. bis 24.12. gibt es ein Zitat, das erscheint,
+  // sobald ein Lauf den Score 10 erreicht. Bis zum 20.12. wechselt es alle
+  // zwei Tage, ab dem 21.12. täglich.
   const ADVENT_QUOTES = [
-    'Hirnschmalz',                                   // 1.–2.12.
-    'Bilateral',                                     // 3.–4.12.
-    'Ohne Schaum vorm Mund',                         // 5.–6.12.
-    'Brandrede',                                     // 7.–8.12.
-    'Ureigene Aufgabe des GF-Büros',                 // 9.–10.12.
-    'Gourmet-Tempel',                                // 11.–12.12.
-    '13:15 Uhr',                                     // 13.–14.12.
-    'Einen ganzen Film nur Türen fotografieren',     // 15.–16.12.
-    'Wir müssen Sie breit aufstellen',               // 17.–18.12.
-    'Ich und Technik …',                             // 19.–20.12.
-    'Generation Bleisatz',                           // 21.–22.12.
-    'Früher war der Journalismus auch besser'        // 23.–24.12.
+    { from: 1,  to: 2,  text: 'Hirnschmalz' },
+    { from: 3,  to: 4,  text: 'Bilateral' },
+    { from: 5,  to: 6,  text: 'Ohne Schaum vorm Mund' },
+    { from: 7,  to: 8,  text: 'Brandrede' },
+    { from: 9,  to: 10, text: 'Ureigene Aufgabe des GF-Büros' },
+    { from: 11, to: 12, text: 'Gourmet-Tempel' },
+    { from: 13, to: 14, text: '13:15 Uhr' },
+    { from: 15, to: 16, text: 'Einen ganzen Film nur Türen fotografieren' },
+    { from: 17, to: 18, text: 'Wir müssen Sie breit aufstellen' },
+    { from: 19, to: 20, text: 'Ich und Technik …' },
+    { from: 21, to: 21, text: 'Generation Bleisatz' },
+    { from: 22, to: 22, text: 'Früher war der Journalismus auch besser' },
+    { from: 23, to: 23, text: 'Dank statt durch' },
+    { from: 24, to: 24, text: 'Arbeiten finden nicht statt' }
   ];
   const QUOTE_SCORE = 10;
 
   function getTodaysQuote() {
     const now = new Date();
+    if (now.getMonth() !== 11) return null;
     const day = now.getDate();
-    if (now.getMonth() !== 11 || day < 1 || day > 24) return null;
-    return ADVENT_QUOTES[Math.floor((day - 1) / 2)] || null;
+    const entry = ADVENT_QUOTES.find((q) => day >= q.from && day <= q.to);
+    return entry ? entry.text : null;
   }
 
   function showDailyQuote() {
