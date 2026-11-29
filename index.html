@@ -191,6 +191,44 @@
     50% { transform: translateY(-4px) scaleX(var(--dir, 1)); }
   }
 
+  /* Start-Ente: sitzt unten links und wartet auf den ersten Tipp */
+  .duck.starter {
+    left: max(16px, env(safe-area-inset-left));
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    animation: idleBob 1.6s ease-in-out infinite;
+  }
+
+  @keyframes idleBob {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-6px) rotate(-6deg); }
+  }
+
+  .starter-hint {
+    position: fixed;
+    left: max(16px, env(safe-area-inset-left));
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    background: rgba(10, 14, 39, 0.8);
+    border: 1px solid var(--accent-glow);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 6px 12px;
+    border-radius: 12px 12px 12px 2px;
+    z-index: 10;
+    pointer-events: none;
+    white-space: nowrap;
+    animation: hintPulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes hintPulse {
+    0%, 100% { opacity: 0.75; }
+    50% { opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .duck.starter, .starter-hint { animation: none; }
+  }
+
   /* Goldene Ente: selten, zählt doppelt */
   .duck.golden {
     filter: sepia(1) saturate(5) hue-rotate(-12deg) brightness(1.1)
@@ -1011,7 +1049,6 @@
   const SPRINTER_CHANCE = 0.2;
   const SPRINT_FACTOR = 2.2;
   const SECOND_DUCK_SCORE = 30;
-  const FIRST_SPAWN_DELAY = [1000, 4000]; // ms nach dem Laden
   const RESPAWN_DELAY = [800, 2000];      // ms nach einem verlorenen Lauf
 
   let ducks = [];
@@ -1037,21 +1074,22 @@
     return 'normal';
   }
 
-  function createDuck(type) {
+  // start (optional): { x, bottom, dir } – sonst kommt die Ente von einem Rand
+  function createDuck(type, start) {
     const el = document.createElement('div');
     el.className = 'duck walking' + (type === 'golden' ? ' golden' : '');
     el.textContent = '🦆';
-    const dir = Math.random() > 0.5 ? 1 : -1;
+    const dir = start ? start.dir : (Math.random() > 0.5 ? 1 : -1);
     const d = {
       el,
       type,
       dir,
-      x: dir === 1 ? -DUCK_MARGIN : window.innerWidth + DUCK_MARGIN,
+      x: start ? start.x : (dir === 1 ? -DUCK_MARGIN : window.innerWidth + DUCK_MARGIN),
       speed: DUCK_BASE_SPEED * (type === 'golden' ? 1.15 : 1),
       state: 'walk',
       stateLeft: randomBetween(1000, 2200)
     };
-    el.style.bottom = randomEdgeY() + 'px';
+    el.style.bottom = (start ? start.bottom : randomEdgeY()) + 'px';
     el.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       hitDuck(d, e.clientX, e.clientY);
@@ -1172,23 +1210,49 @@
     requestAnimationFrame(tick);
   }
 
-  function startRun() {
+  function startRun(start) {
     if (paused) {
       // Kalender ist offen: kurz warten statt im Hintergrund loszulaufen
-      setTimeout(startRun, 500);
+      setTimeout(() => startRun(start), 500);
       return;
     }
     runActive = true;
-    createDuck(pickDuckType());
+    createDuck(pickDuckType(), start);
     lastTimestamp = performance.now();
     requestAnimationFrame(tick);
+  }
+
+  // Zu Beginn sitzt eine Ente unten links. Erst ein Tipp auf sie startet das
+  // Spiel: Sie watschelt von ihrem Platz aus los. Danach kommen die Enten
+  // nach jedem verlorenen Lauf wieder von selbst.
+  function showStarterDuck() {
+    const starter = document.createElement('div');
+    starter.className = 'duck starter';
+    starter.textContent = '🦆';
+    starter.setAttribute('role', 'button');
+    starter.setAttribute('aria-label', 'Spiel starten');
+    const hint = document.createElement('div');
+    hint.className = 'starter-hint';
+    hint.textContent = 'Tipp mich! 👆';
+    document.body.append(starter, hint);
+
+    starter.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (paused) return;
+      const rect = starter.getBoundingClientRect();
+      starter.remove();
+      hint.remove();
+      getAudio(); // Ton nach der ersten Berührung freischalten
+      quack(1);
+      startRun({ x: rect.left, bottom: window.innerHeight - rect.bottom, dir: 1 });
+    }, { once: true });
   }
 
   function scheduleRun([min, max]) {
     setTimeout(startRun, randomBetween(min, max));
   }
 
-  scheduleRun(FIRST_SPAWN_DELAY);
+  showStarterDuck();
 </script>
 
 </body>
