@@ -1024,18 +1024,24 @@
 
   // ---------- Die Enten ----------
   // Eine Ente wandert quer über den Bildschirm. Jeder Treffer kehrt ihre
-  // Laufrichtung um und macht sie etwas schneller. Bei Score 15, 25, 35 …
-  // kommt jeweils eine weitere Ente dazu (höchstens MAX_DUCKS gleichzeitig).
-  // Entkommt eine Ente über den Rand, ist nur sie weg – der Lauf endet erst,
-  // wenn keine Ente mehr im Bild ist.
+  // Laufrichtung um und macht sie etwas schneller. Mit steigendem Score kommen
+  // weitere Enten dazu (bei 15, 30, 50, 75, 105 … – die Abstände wachsen),
+  // höchstens MAX_DUCKS gleichzeitig. Neue Enten starten im Tempo des
+  // aktuellen Scores, und jede Ente hat ihr eigenes Grundtempo, damit sie
+  // nicht im Gleichtakt laufen. Entkommt eine Ente, ist nur sie weg – der
+  // Lauf endet erst, wenn keine Ente mehr im Bild ist.
   // Selten kommt eine goldene Ente, bei der jeder Treffer doppelt zählt.
   const DUCK_BASE_SPEED = 0.15; // px/ms
   const DUCK_SPEED_STEP = 0.01; // Geschwindigkeitszuwachs pro Treffer
-  const DUCK_MAX_SPEED = 0.6;   // Deckel, damit sie nicht unspielbar schnell wird
+  const DUCK_MAX_SPEED = 0.75;  // Deckel, damit sie nicht unspielbar schnell wird
+  const DUCK_SPEED_PER_SCORE = 0.005; // neue Enten starten pro Punkt etwas schneller
+  const DUCK_START_SPEED_MAX = 0.45;  // … aber nie schneller als das
+  const DUCK_TEMPO_SPREAD = 0.15;     // eigenes Tempo je Ente: ±15 %
   const DUCK_MARGIN = 100;      // px außerhalb des Bildschirms, ab der sie "entkommen" ist
   const GOLDEN_CHANCE = 0.1;
-  const EXTRA_DUCK_FIRST = 15;  // erste Zusatz-Ente …
-  const EXTRA_DUCK_EVERY = 10;  // … danach alle 10 Punkte eine weitere
+  const EXTRA_DUCK_FIRST = 15;     // erste Zusatz-Ente …
+  const EXTRA_DUCK_FIRST_GAP = 15; // … nächste 15 Punkte später …
+  const EXTRA_DUCK_GAP_GROWTH = 5; // … und jeder Abstand 5 Punkte größer
   const MAX_DUCKS = 4;
   const RESPAWN_DELAY = [800, 2000];      // ms nach einem verlorenen Lauf
 
@@ -1046,6 +1052,8 @@
   let clickStreak = 0;
   let recordBrokenThisRun = false;
   let maxDucksThisRun = 0;
+  let nextExtraDuckAt = EXTRA_DUCK_FIRST;
+  let extraDuckGap = EXTRA_DUCK_FIRST_GAP;
   let recordAtRunStart = 0;
 
   const highscoreValueEl = document.getElementById('highscoreValue');
@@ -1074,7 +1082,8 @@
       type,
       dir,
       x: start ? start.x : (dir === 1 ? -DUCK_MARGIN : window.innerWidth + DUCK_MARGIN),
-      speed: DUCK_BASE_SPEED * (type === 'golden' ? 1.15 : 1)
+      speed: Math.min(DUCK_START_SPEED_MAX, DUCK_BASE_SPEED + clickStreak * DUCK_SPEED_PER_SCORE),
+      tempo: randomBetween(1 - DUCK_TEMPO_SPREAD, 1 + DUCK_TEMPO_SPREAD) * (type === 'golden' ? 1.15 : 1)
     };
     el.style.bottom = (start ? start.bottom : randomEdgeY()) + 'px';
     el.addEventListener('pointerdown', (e) => {
@@ -1133,9 +1142,13 @@
     if (n >= 5 && (n - 5) % 10 === 0) showMilestone(n);
     if (n === QUOTE_SCORE) reachTodaysDoor();
     if (n >= CATCHUP_SCORE && (n - CATCHUP_SCORE) % 10 === 0) catchUpDoor();
-    if (n >= EXTRA_DUCK_FIRST && (n - EXTRA_DUCK_FIRST) % EXTRA_DUCK_EVERY === 0 && ducks.length < MAX_DUCKS) {
-      createDuck(pickDuckType());
-      showToast('🦆'.repeat(ducks.length) + ' Noch eine Ente!');
+    if (n === nextExtraDuckAt) {
+      nextExtraDuckAt += extraDuckGap;
+      extraDuckGap += EXTRA_DUCK_GAP_GROWTH;
+      if (ducks.length < MAX_DUCKS) {
+        createDuck(pickDuckType());
+        showToast('🦆'.repeat(ducks.length) + ' Noch eine Ente!');
+      }
     }
   }
 
@@ -1161,6 +1174,8 @@
     clickStreak = 0;
     recordBrokenThisRun = false;
     maxDucksThisRun = 0;
+    nextExtraDuckAt = EXTRA_DUCK_FIRST;
+    extraDuckGap = EXTRA_DUCK_FIRST_GAP;
     currentScoreValueEl.textContent = 0;
     scheduleRun(RESPAWN_DELAY);
   }
@@ -1173,7 +1188,7 @@
 
     if (!paused) {
       for (const d of [...ducks]) {
-        d.x += d.dir * d.speed * dt;
+        d.x += d.dir * d.speed * d.tempo * dt;
         renderDuck(d);
         if (d.x < -DUCK_MARGIN || d.x > window.innerWidth + DUCK_MARGIN) {
           d.el.remove();
