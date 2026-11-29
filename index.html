@@ -804,7 +804,7 @@
 
   let quotePopup = null;
 
-  function showQuotePopup(labelText, quote) {
+  function showQuotePopup(labelText, quote, plain) {
     if (quotePopup) quotePopup.remove();
     const el = document.createElement('div');
     el.className = 'daily-quote';
@@ -813,7 +813,7 @@
     label.textContent = labelText;
     const text = document.createElement('div');
     text.className = 'quote-text';
-    text.textContent = '„' + quote + '“';
+    text.textContent = plain ? quote : '„' + quote + '“';
     el.append(label, text);
     document.body.appendChild(el);
     quotePopup = el;
@@ -898,7 +898,13 @@
     vibrate([20, 40, 20]);
   }
 
+  const ADVENT_START = new Date(2026, 11, 1);
+
   function reachTodaysDoor() {
+    if (new Date() < ADVENT_START) {
+      showQuotePopup('🎄 Demnächst', 'Adventskalenderspecial ab dem 1.12.', true);
+      return;
+    }
     const today = decemberDay();
     if (today < 1 || today > ADVENT_DAYS) return;
     const isNew = !openedDoors.has(today);
