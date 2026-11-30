@@ -851,12 +851,15 @@
   }
 
   // ---------- Adventskalender ----------
-  // Vom 1.12. bis 24.12. öffnet Score 10 das Türchen des Tages. Bis zum 20.12.
-  // wechselt das Zitat alle zwei Tage, ab dem 21.12. täglich. Verpasste Türchen
-  // lassen sich mit Score 20, 30, 40 … in einem Lauf nachholen.
+  // Vom 1.12. bis 24.12. öffnet Score 10 das Türchen des Tages. Vom 1. bis 4.12.
+  // und ab dem 21.12. gibt es täglich ein neues Zitat, dazwischen alle zwei
+  // Tage. Verpasste Türchen lassen sich mit Score 20, 30, 40 … in einem Lauf
+  // nachholen.
   const ADVENT_QUOTES = [
-    { from: 1,  to: 2,  text: 'Hirnschmalz' },
-    { from: 3,  to: 4,  text: 'Bilateral' },
+    { from: 1,  to: 1,  text: 'Hirnschmalz' },
+    { from: 2,  to: 2,  text: 'War drin' },
+    { from: 3,  to: 3,  text: 'Bilateral' },
+    { from: 4,  to: 4,  text: 'Nur wenige redaktionelle Anmerkungen' },
     { from: 5,  to: 6,  text: 'Ohne Schaum vorm Mund' },
     { from: 7,  to: 8,  text: 'Brandrede' },
     { from: 9,  to: 10, text: 'Ureigene Aufgabe des GF-Büros' },
